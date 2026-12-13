@@ -31,3 +31,23 @@ def test_index_card_links_and_badges():
     assert f'href="{quote("示例书名")}/book.html"' in html
     assert "字幕对照" in html
     assert 'class="badge b0"' in html
+
+
+def test_index_custom_title_and_repo_url():
+    """书架页支持自定义标题与当前仓库链接，默认使用操作系统原理电子书架。"""
+    default_html = publish.build_index_html({})
+    assert "<title>操作系统原理电子书架</title>" in default_html
+    assert "<h1>操作系统原理电子书架</h1>" in default_html
+    assert 'href="https://github.com/magician20122/videobook"' in default_html
+
+    custom_html = publish.build_index_html({}, title="自定义书架", repo_url="https://github.com/example/repo")
+    assert "<title>自定义书架</title>" in custom_html
+    assert "<h1>自定义书架</h1>" in custom_html
+    assert 'href="https://github.com/example/repo"' in custom_html
+
+
+def test_seq_ordering_supports_leading_and_bracket_numbers():
+    assert publish._seq({"title": "01 - 绪论"}) == 1
+    assert publish._seq({"title": "10 - 实验"}) == 10
+    assert publish._seq({"title": "标题 [02-Raw]"}) == 2
+    assert publish._seq({"title": "无编号标题"}) == 10**9
