@@ -151,7 +151,15 @@ def setup_profile(profile_dir: str, open_url: str = "https://www.bilibili.com") 
 def _force_top_quality(page):
     """C 层：拦截 playurl，只留顶档最高码率变体（优先 AVC 兼容性）。"""
     def handle(route):
-        resp = route.fetch()
+        # 仅拦截真实的 playurl 接口，避免命中携带 playurl 字样的埋点日志请求（如 data.bilibili.com）
+        if "api.bilibili.com" not in route.request.url:
+            route.continue_()
+            return
+        try:
+            resp = route.fetch()
+        except Exception:
+            route.continue_()
+            return
         try:
             j = resp.json()
             vids = j["data"]["dash"]["video"]
